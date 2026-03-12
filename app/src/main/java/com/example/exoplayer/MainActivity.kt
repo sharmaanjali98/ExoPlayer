@@ -1,0 +1,194 @@
+package com.example.exoplayer
+
+
+import android.net.Uri
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import com.example.exoplayer.databinding.ActivityMainBinding
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var player: ExoPlayer
+
+    private val videoUrl =
+        "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initializePlayer()
+       // setupControls()
+        player = ExoPlayer.Builder(this).build()
+
+        binding.playerView.player = player
+
+        val mediaItem = MediaItem.fromUri(
+            Uri.parse("https://storage.googleapis.com/exoplayer-test-media-0/play.mp3")
+        )
+
+        player.setMediaItem(mediaItem)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+/*
+    private fun setupControls() {
+        binding.btnBack.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
+        binding.btnFullscreen.setOnClickListener {
+
+            if (requestedOrientation ==
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            ) {
+                requestedOrientation =
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                requestedOrientation =
+                    ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            }
+        }    }
+*/
+
+    private fun initializePlayer() {
+        player = ExoPlayer.Builder(this).build()
+        binding.playerView.player = player
+
+        val mediaItem = MediaItem.fromUri(Uri.parse(videoUrl))
+
+        player.setMediaItem(mediaItem)
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    override fun onStart() {
+        super.onStart()
+        binding.playerView.player = player
+    }
+
+    override fun onStop() {
+        super.onStop()
+        binding.playerView.player = null
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        player.release()
+    }
+}
+
+
+/*
+import android.app.Activity
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Drawable
+import android.os.Build
+import android.os.Bundle
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import com.example.exoplayer.databinding.ActivityMainBinding
+
+class MainActivity : Activity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private var exoPlayer: ExoPlayer? = null
+    private var playbackPosition = 0L
+    private var playWhenReady = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setView()
+       // preparePlayer()
+
+        val player = ExoPlayer.Builder(this).build()
+
+        binding.playerView.player = player
+
+        val mediaItem = MediaItem.fromUri(
+            "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+        )
+
+        player.setMediaItem(mediaItem)
+        player.prepare()
+        player.play()
+    }
+
+    private fun setView() {
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        val view = binding.root
+        setContentView(view)
+    }
+
+
+    @OptIn(UnstableApi::class)
+    private fun preparePlayer() {
+        exoPlayer = ExoPlayer.Builder(this).build()
+        exoPlayer?.playWhenReady = true
+        binding.playerView.player = exoPlayer
+        binding.playerView.defaultArtwork = BitmapFactory.decodeResource(
+            resources,
+            R.drawable.ic_launcher_background
+        ) as Drawable?
+        val defaultHttpDataSourceFactory = DefaultHttpDataSource.Factory()
+        val mediaItem = MediaItem.fromUri(URL)
+        val mediaSource =
+            HlsMediaSource.Factory(defaultHttpDataSourceFactory).createMediaSource(mediaItem)
+        exoPlayer?.apply {
+            setMediaSource(mediaSource)
+            seekTo(playbackPosition)
+            playWhenReady = playWhenReady
+            prepare()
+        }
+    }
+
+
+    private fun enterPipMode() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            enterPictureInPictureMode()
+        }
+    }
+
+    private fun releasePlayer() {
+        exoPlayer?.let { player ->
+            playbackPosition = player.currentPosition
+            playWhenReady = player.playWhenReady
+            player.release()
+            exoPlayer = null
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        releasePlayer()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        releasePlayer()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        releasePlayer()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        enterPipMode()
+    }
+
+    companion object {
+        private const val URL = "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+    }
+}*/
